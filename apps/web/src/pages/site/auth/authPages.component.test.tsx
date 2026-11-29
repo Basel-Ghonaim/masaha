@@ -89,6 +89,25 @@ describe.each([
   });
 });
 
+describe('the brand band', () => {
+  it.each(['/login', '/register', '/forgot-password'])(
+    'heads %s behind its card, decorative: hidden from assistive technology, with no text',
+    async (path) => {
+      renderSite(path);
+
+      const main = await screen.findByRole('main');
+      const card = (await within(main).findByRole('heading', { level: 1 })).closest(
+        '[data-slot="card"]',
+      );
+      const band = main.querySelector('.bg-brand-surface');
+      expect(band).not.toBeNull();
+      expect(band).toHaveAttribute('aria-hidden', 'true');
+      expect(band).toHaveTextContent(/^$/);
+      expect(band?.compareDocumentPosition(card as Element)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    },
+  );
+});
+
 describe('the sign-in page', () => {
   it('lands the user on the page they came for once signed in, through RequireGuest alone', async () => {
     fakeTransport(() => ok(aSession()));

@@ -335,6 +335,7 @@ Tailwind breakpoints: `md` = 768, `lg` = 1024 (defaults).
 
 **Shells:**
 - **Public shell:** a top header, the content, a footer.
+- **Focus shell** (sign-in, register, the forgotten and the reset password, the forced change): the short header, then the `brand-surface` band across the top of the page, decorative, under the header, the page's card anchored over it: from 768 px the band is 300 px high and the card's top 140 px into it, centred across; on a phone the band is 9 rem and the card's top 4 rem into it. The card is not centred vertically, as cards differ in height; the shell's error state sits in the same card frame, so only a card lies over the band (A20, 2026-11-29, #164).
 - **Dashboard shell:** a sidebar, a top bar, the content.
 - What each shell holds is the frontend architecture's ([architecture §2](../architecture.md#2-page-groups)).
 

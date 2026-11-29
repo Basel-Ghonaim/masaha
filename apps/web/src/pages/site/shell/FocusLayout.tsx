@@ -9,9 +9,10 @@ import { SiteThemeToggle } from './SiteThemeToggle';
 
 /**
  * The shell of the pages that ask for one thing, such as signing in: the short header (the wordmark,
- * and the language and the theme unless the route gives other `actions`) and the page, centred from
- * a tablet up. No footer. The skip link comes first, and its `main` takes the focus as every shell's
- * does (`useMainFocus`).
+ * and the language and the theme unless the route gives other `actions`), and under it the brand
+ * band (a brand surface, ADR 0022 point 4: decorative, hidden from assistive technology, behind the
+ * page), the page's card anchored over it, centred across from a tablet up. No footer. The skip link
+ * comes first, and its `main` takes the focus as every shell's does (`useMainFocus`).
  */
 export function FocusLayout({ actions }: { actions?: ReactNode }) {
   const copy = useCopy();
@@ -41,8 +42,12 @@ export function FocusLayout({ actions }: { actions?: ReactNode }) {
       <main
         id="main"
         tabIndex={-1}
-        className="flex flex-1 flex-col px-4 py-6 outline-none md:items-center md:justify-center md:px-8 md:py-16"
+        className="relative isolate flex flex-1 flex-col px-4 pt-16 pb-6 outline-none md:items-center md:px-8 md:pt-35 md:pb-16"
       >
+        <div
+          aria-hidden="true"
+          className="absolute inset-x-0 top-0 -z-10 h-36 bg-brand-surface md:h-75"
+        />
         <Outlet />
       </main>
     </div>
