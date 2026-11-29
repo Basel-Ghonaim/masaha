@@ -3,12 +3,14 @@ import { createQueryClient } from '@shared/api';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { useLayoutEffect } from 'react';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type { FakeAnswer } from '../../../../test/fakeAdapter';
 import { deferred } from '../../../../test/fakeSession';
 import { MASKED_EMAIL, sentPosition } from '../../../../test/fakeRecovery';
 import { fakeTransport, ok, refused, restoreTransport } from '../../../../test/fakeTransport';
 import { startPreferences } from '../../../../test/startPreferences';
+import { authKeys } from '../../hooks/queryKeys';
 import { ForgotPasswordCard } from './ForgotPasswordCard';
 
 /** The card, its links stood in for, the recovery's read answered by `read`. */
@@ -102,6 +104,43 @@ describe('ForgotPasswordCard', () => {
     ).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Set a new password' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Enter your email again' })).toBeEnabled();
+  });
+
+  it('says the open link’s line in its body, under the title, its ways at the body’s edge', async () => {
+    renderAt({ step: 'password', email: MASKED_EMAIL });
+
+    await screen.findByRole('heading', { level: 1, name: 'You’ve opened a reset link' });
+    const line = screen.getByText(/Set your new password, or ask for a new link\./);
+    expect(line.closest('[data-slot="card-content"]')).not.toBeNull();
+    // No second card padding around the two ways (the steps are drawn without a card).
+    const ways = screen.getByRole('link', { name: 'Set a new password' }).parentElement;
+    expect(ways).not.toHaveAttribute('data-slot', 'card-content');
+  });
+
+  it('titles its first render by the step the flow already holds, before any effect runs', () => {
+    const client = createQueryClient();
+    client.setQueryData(authKeys.recovery, sentPosition());
+    const titles: (string | null)[] = [];
+    // Laid out in the card's first commit, before any passive effect could draw it again.
+    function FirstCommit() {
+      useLayoutEffect(() => {
+        titles.push(document.querySelector('h1')?.textContent ?? null);
+      }, []);
+      return null;
+    }
+
+    render(
+      <QueryClientProvider client={client}>
+        <ForgotPasswordCard
+          signInLink={<a href="/login">Back to sign in</a>}
+          contactLink={<a href="/about#contact">Contact us</a>}
+          resetPasswordLink={<a href="/reset-password">Set a new password</a>}
+        />
+        <FirstCommit />
+      </QueryClientProvider>,
+    );
+
+    expect(titles).toEqual(['Check your email']);
   });
 
   it('offers a retry when the recovery cannot be read', async () => {

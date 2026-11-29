@@ -27,9 +27,9 @@ export type ForgotPasswordStepsProps = {
 
 /**
  * The forgotten password's steps without a card, for a place that titles them itself (the sign-in
- * over a page, ADR 0021): the step the server holds, from `useForgotPasswordFlow` — the email form,
- * the link sent with its resend and «استخدم بريدًا آخر», or a link already open — each told to
- * `onStep` so the place can title it. The card of the page is `ForgotPasswordCard`.
+ * over a page, ADR 0021, and the page's `ForgotPasswordCard`): the step the server holds, from
+ * `useForgotPasswordFlow` — the email form, the link sent with its resend and «استخدم بريدًا آخر», or
+ * a link already open — each told to `onStep` so the place can title it. The one switch over them.
  */
 export function ForgotPasswordSteps({
   defaultEmail = '',
