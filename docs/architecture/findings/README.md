@@ -18,8 +18,8 @@ Each entry: number, title, status (`Open` / `Resolved` / `Accepted`), date, evid
 - [152. Audit entries kept for ever meet the database's 0.5 GB](152-audit-entries-kept-for-ever-meet-the-databases-05-gb.md)
 - [221. The README's screenshots show Sea](221-the-readmes-screenshots-show-sea.md)
 - [231. Signing in over a page switches the page to the account's language](231-signing-in-over-a-page-switches-the-page-to-the-accounts-language.md)
-- [233. The forgotten password's steps and its card repeat one switch](233-the-forgotten-passwords-steps-and-its-card-repeat-one-switch.md)
-- [234. «نسيت كلمة المرور؟» sits at the field's end, not its start](234-forgot-password-sits-at-the-fields-end-not-its-start.md)
+- [235. Register does not carry the typed email to the sign-in page](235-register-does-not-carry-the-typed-email-to-the-sign-in-page.md)
+- [236. The forgotten password's page drops the focus when its step changes](236-the-forgotten-passwords-page-drops-the-focus-when-its-step-changes.md)
 
 ## Accepted
 
@@ -36,6 +36,8 @@ Each entry: number, title, status (`Open` / `Resolved` / `Accepted`), date, evid
 - [216. The admin's shifts Sheet cannot mark a shift a package uses](216-the-admins-shifts-sheet-cannot-mark-a-shift-a-package-uses.md)
 
 ## Resolved
+- [234. «نسيت كلمة المرور؟» sits at the field's end, not its start](234-forgot-password-sits-at-the-fields-end-not-its-start.md)
+- [233. The forgotten password's steps and its card repeat one switch](233-the-forgotten-passwords-steps-and-its-card-repeat-one-switch.md)
 - [232. `PASSWORD_RULES` is read only by its test, and two comments still say "checklist"](232-password-rules-is-read-only-by-its-test-and-two-comments-still-say-checklist.md)
 - [215. The prototype's Home and today's line disagree with production](215-the-prototypes-home-and-today-line-disagree-with-production.md)
 - [1. Overlays: the scrim has no token, and floating content shares the dropdown layer](1-overlays-the-scrim-has-no-token-and-floating-content-shares-the-dropdown-layer.md)
