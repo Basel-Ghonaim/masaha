@@ -44,8 +44,6 @@ export const SITE = {
       text: 'So you’ll find the reply to your report in “My reports”.',
       registerTitle: 'Create an account to report information',
     },
-    /** Before the switch to register, at the sign-in's foot. */
-    newHere: 'New to Masaha?',
     /** Read after a link that opens a new tab, so the held action stays on this one. */
     newTab: '(opens in a new tab)',
     /** The sign-in's code could not be loaded into the overlay. */
