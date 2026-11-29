@@ -57,7 +57,8 @@ export const AUTH = {
     submit: 'Sign in',
     failed: 'Couldn’t sign in',
     forgotPassword: 'Forgot password?',
-    noAccount: 'No account?',
+    /** Before the switch to register, at the sign-in's foot. */
+    newHere: 'New to Masaha?',
     createAccount: 'Create account',
     /** The toast once signed in with a password; a held action's own toast takes its place. */
     welcomeBack: 'Welcome back',

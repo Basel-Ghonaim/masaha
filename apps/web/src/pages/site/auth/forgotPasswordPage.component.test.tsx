@@ -5,7 +5,7 @@ import { QueryClientProvider } from '@tanstack/react-query';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { MASKED_EMAIL } from '../../../test/fakeRecovery';
+import { MASKED_EMAIL, sentPosition } from '../../../test/fakeRecovery';
 import { aSession } from '../../../test/fakeSession';
 import { fakeTransport, ok, restoreTransport } from '../../../test/fakeTransport';
 import { setSessionHint } from '../../../test/sessionHint';
@@ -131,6 +131,22 @@ describe('the forgot password page', () => {
     expect(
       await within(await screen.findByRole('main')).findByRole('link', { name: 'Back to sign in' }),
     ).toHaveAttribute('href', '/login');
+  });
+
+  it('shows the link sent in the overlay’s words, titled by its step, another email under the resend', async () => {
+    renderSite('/forgot-password', sentPosition({ resendInSeconds: 60 }));
+    const main = within(await screen.findByRole('main'));
+
+    expect(
+      await main.findByRole('heading', { level: 1, name: 'Check your email' }),
+    ).toBeInTheDocument();
+    expect(main.getByText(/If this email is registered with us/)).toBeInTheDocument();
+    const resend = main.getByRole('button', { name: /^Resend in/ });
+    const another = main.getByRole('button', { name: 'Use another email' });
+    expect(resend.compareDocumentPosition(another)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    // The overlay's quiet link under the resend, not a second outline button.
+    expect(another).toHaveClass('underline');
+    expect(another).not.toHaveClass('bg-card');
   });
 
   it('links on to the new password once a link is open in this browser', async () => {

@@ -34,7 +34,7 @@ export function SignInForm({ forgotPasswordLink, ...options }: SignInFormProps) 
         <Field label={copy.auth.fields.password} error={errors.password}>
           <PasswordInput autoComplete="current-password" {...field('password')} />
         </Field>
-        {forgotPasswordLink !== undefined && <div className="self-end">{forgotPasswordLink}</div>}
+        {forgotPasswordLink !== undefined && <div className="self-start">{forgotPasswordLink}</div>}
       </div>
       <Button
         type="submit"

@@ -6,6 +6,7 @@ import {
 } from '@shared/routing';
 import type { RouteObject } from 'react-router';
 import { SITE_PATHS } from './navigation';
+import { FocusRouteError } from './shell/FocusRouteError';
 import { SiteRouteError } from './shell/SiteRouteError';
 
 /**
@@ -122,8 +123,8 @@ export const siteRoutes: RouteObject[] = [
     lazy: async () => ({ Component: (await import('./shell/FocusLayout')).FocusLayout }),
     children: [
       {
-        // The focus shell's own boundary, as the site shell has one.
-        ErrorBoundary: SiteRouteError,
+        // The focus shell's own boundary, as the site shell has one, in the pages' card frame.
+        ErrorBoundary: FocusRouteError,
         children: [
           {
             path: SITE_PATHS.signIn,
@@ -191,7 +192,7 @@ export const siteRoutes: RouteObject[] = [
     },
     children: [
       {
-        ErrorBoundary: SiteRouteError,
+        ErrorBoundary: FocusRouteError,
         children: [
           {
             path: SITE_PATHS.changePassword,

@@ -545,6 +545,18 @@ describe('the sign-in over the page', () => {
     ).toBeInTheDocument();
   });
 
+  it('puts «Forgot password?» under the password at its start, as the pages do (finding 234)', async () => {
+    await renderSite(server());
+    const user = userEvent.setup();
+    const { dialog } = await pressHeart(user);
+
+    const forgot = await within(dialog).findByRole('button', { name: 'Forgot password?' });
+    expect(within(dialog).getByLabelText('Password').compareDocumentPosition(forgot)).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    );
+    expect(forgot.parentElement).toHaveClass('self-start');
+  });
+
   it('opens the privacy policy in a new tab, and says so', async () => {
     await renderSite(server());
     const user = userEvent.setup();

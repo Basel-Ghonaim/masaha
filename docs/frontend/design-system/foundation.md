@@ -4,7 +4,7 @@ _Also the brief given to Claude Design._
 
 > **Status:** Active — structure decided ([ADR 0005](../../architecture/decisions/0005-design-system-approach.md)); visual values **locked**: the colours are *ink + berry* ([ADR 0019](../../architecture/decisions/0019-ink-and-spark-brand.md), 2026-11-12, #144); the type, radius, shadow and density are the Claude Design direction *1a Sea*'s (§14 Steps 1–2). The layer is **built** (§14 Step 3): the tokens, the layer base (`tokens/`, `lib/cn.ts`, `icons/`, `DirectionProvider`, the showcase; §3) and every §12 component, with the theme and language toggles. The whole showcase was checked in light and dark, RTL and LTR, at 360, 768 and 1280 (WI-9). The layer is **synced** into Claude Design (§14 Step 4).
 > **Owner:** Basel Ghoneim
-> **Last Updated:** 2026-11-18
+> **Last Updated:** 2026-11-29
 > **Audience:** Claude Design (to design every screen), Claude Code and the developer (to build the layer).
 
 This document defines **how** Masaha's Design System is structured, **what** it must cover, and the **values** of its tokens. The values were chosen in Claude Design (direction *1a Sea*, stress-tested on forms, dense tables and menus), its colours then replaced by *ink + berry* after a measured trial ([ADR 0019](../../architecture/decisions/0019-ink-and-spark-brand.md)), and are written here as the single source the layer is built from. A value changes here first, then in code.
@@ -161,7 +161,7 @@ Plus `white` (#FFFFFF). There is no `brand` ramp: the brand is the ink and the s
 
 ## 5. Semantic roles
 
-Names follow shadcn/ui's convention so copied components work unchanged, plus Masaha's additions. Every role with a surface has a matching `-foreground`. A state takes its surface's text: `primary-hover` (its text `primary-foreground`), `main-action-hover` (its text `main-action-foreground`) and `hover-on-muted` (over a muted ground, the control's `foreground`) have none, and `spark` carries no text (a count on it is `sidebar-primary`, whose `-foreground` is verified).
+Names follow shadcn/ui's convention so copied components work unchanged, plus Masaha's additions. Every role with a surface has a matching `-foreground`. A state takes its surface's text: `primary-hover` (its text `primary-foreground`), `main-action-hover` (its text `main-action-foreground`) and `hover-on-muted` (over a muted ground, the control's `foreground`) have none, `spark` carries no text (a count on it is `sidebar-primary`, whose `-foreground` is verified), and neither does `brand-surface`.
 
 ### Surfaces and text
 | Role | Purpose |
@@ -174,6 +174,7 @@ Names follow shadcn/ui's convention so copied components work unchanged, plus Ma
 | `input` | Form control borders |
 | `ring` | Focus indicator (one focus style for the whole system) |
 | `scrim` / `scrim-foreground` | Text laid over a photo, such as the photo grid's «+N»: the ink at 70% (light) or its light end at 70% (dark) |
+| `brand-surface` | A **brand surface** ([ADR 0022](../../architecture/decisions/0022-the-berry-on-the-main-action.md), point 4): the berry to its plum, a decorative ground whose purpose is the identity, such as the focus shell's band (§9). A gradient, not a colour: `bg-brand-surface` is its one utility, so no text, edge or fill takes it |
 
 ### Actions
 | Role | Purpose |
@@ -227,6 +228,7 @@ Each status also needs a **subtle** surface for badges and alerts (`success-subt
 | `hover` / `hover-foreground` | n-200 / n-900 | n-800 / n-50 |
 | `hover-on-muted` | n-900 at 10% | n-50 at 8% |
 | `spark` | s-500 | s-400 |
+| `brand-surface` | 120° gradient: s-600 0% → s-800 60% → s-900 100% | 120° gradient: s-800 0% → s-900 55% → s-950 100% |
 | `scrim` / `scrim-foreground` | n-900 at 70% / n-50 | n-50 at 70% / n-950 |
 | `destructive` / `-foreground` | r-600 / white | r-400 / r-950 |
 | `destructive-subtle` / `-foreground` | r-50 / r-800 | r-950 / r-200 |
@@ -251,10 +253,12 @@ A role "at 10%" is the colour mixed with transparent in OKLab, so it lies over i
 - **Apart:** `hover` is not the selected tint (OKLab ΔE ≥ 0.02); the ink, the spark, `main-action` and `main-action-hover` stand ΔE ≥ 0.10 from `destructive`, and ≥ 0.08 under simulated protanopia and deuteranopia; in dark the tints stand ΔE ≥ 0.10 from `destructive-subtle`, and `destructive` keeps a red's hue (OKLCH 15–45°).
 - **The identity's colours** that the logo's files and the browser's icons write by hand: light `background` #F7FBFF, `foreground` #1A1F25, `spark` #B55BB3; dark #0D1217, #F7FBFF, #D27ED0.
 - **The dark main action is the ink's button,** as before: painted #F7FBFF, its label #0D1217, its hover #C7CBD0 (the owner, 2026-11-25).
+- **The brand surface** runs at 120° through the approved steps in each theme (the table above), as a background only.
 
 **Usage rules the values depend on:**
 - **The spark is never text, never on an action, never destructive.** The `spark` role marks what matters now as a fill, an edge, an outline or a mark, and has no text utility. A count on it takes `sidebar-primary` and its `-foreground`. `text-sidebar-primary` and `text-chart-1` reach the spark through other roles: they draw marks, never words. The main action's berry is a role of its own, `main-action`, a step darker ([ADR 0022](../../architecture/decisions/0022-the-berry-on-the-main-action.md)).
 - **One main action per screen** ([ADR 0022](../../architecture/decisions/0022-the-berry-on-the-main-action.md)): the action the screen exists for takes `main-action`, through Button's `main` variant, which a caller asks for; the default Button stays the ink. An overlay (Dialog, AlertDialog, Sheet, AdaptiveDialog) is a screen of its own while it is open, so its confirming action is its main action. A page of cards that each save on their own, and an error, empty, forbidden or not-found state, have none. Where the same action shows twice, as a list's toolbar and its empty state, the toolbar's is the main one. A destructive action stays red (2026-11-25, #158).
+- **A brand surface carries no text and no control.** It is decorative: hidden from assistive technology, behind the content, never behind data or a form's fields; a card set over it keeps its own surface. Its angle is not mirrored in English: a light falling from the top-left in both directions (2026-11-29, #164).
 - **Text over a photo** sits on `scrim` with `scrim-foreground`, never on an opacity of another role.
 - **Hover is not selected.** A hover is the neutral `hover` fill; selected is the spark's tint (`accent`, `sidebar-accent`). They differ by hue and, where the design gives one, a second mark: the sidebar's current item has a 3 px `spark` bar at its inline start, a chip that is on a `spark` edge and a check. Selected keeps its tint under the pointer: an item hovers only while it is not selected (`not-data-on:`, `not-data-active:`, `not-data-[active=true]:`, or the caller's own condition), never by the order Tailwind emits its variants in. A control drawn on a `muted` or `secondary` ground hovers with `hover-on-muted`: in dark, `hover` equals `muted` and would vanish there.
 - **Links in running text are underlined.** The ink is also the text's colour, so a link inside a sentence, a note or the footer is underlined at rest (`text-primary underline underline-offset-4`), not only under the pointer; so is the link Button.
@@ -331,6 +335,7 @@ Tailwind breakpoints: `md` = 768, `lg` = 1024 (defaults).
 
 **Shells:**
 - **Public shell:** a top header, the content, a footer.
+- **Focus shell** (sign-in, register, the forgotten and the reset password, the forced change): the short header, then the `brand-surface` band across the top of the page, decorative, under the header, the page's card anchored over it: from 768 px the band is 300 px high and the card's top 140 px into it, centred across; on a phone the band is 9 rem and the card's top 4 rem into it. The card is not centred vertically, as cards differ in height; the shell's error state sits in the same card frame, so only a card lies over the band (A20, 2026-11-29, #164).
 - **Dashboard shell:** a sidebar, a top bar, the content.
 - What each shell holds is the frontend architecture's ([architecture §2](../architecture.md#2-page-groups)).
 

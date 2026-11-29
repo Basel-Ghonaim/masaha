@@ -194,3 +194,12 @@
 @utility bg-main-action-hover {
   background-color: var(--main-action-hover);
 }
+
+/*
+ * The brand surface (foundation §5, ADR 0022 point 4) is a gradient, not a colour, so it has no
+ * theme colour: a background is its one utility, and no text, edge or fill can take it
+ * (semantic.unit.test.ts holds it).
+ */
+@utility bg-brand-surface {
+  background-image: var(--brand-surface);
+}

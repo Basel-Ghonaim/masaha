@@ -47,7 +47,7 @@ export const AUTH = {
     submit: 'تسجيل الدخول',
     failed: 'تعذّر تسجيل الدخول',
     forgotPassword: 'نسيت كلمة المرور؟',
-    noAccount: 'ليس لديك حساب؟',
+    newHere: 'جديد على مساحة؟',
     createAccount: 'إنشاء حساب',
     welcomeBack: 'أهلًا بعودتك',
   },

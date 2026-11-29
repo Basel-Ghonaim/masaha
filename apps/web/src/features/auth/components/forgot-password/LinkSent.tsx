@@ -1,5 +1,4 @@
 import { useCopy } from '@shared/copy';
-import { Button, CardContent } from '@shared/design-system';
 import type { ReactNode } from 'react';
 import { ResendLinkForm } from '../resend-link/ResendLinkForm';
 
@@ -36,34 +35,5 @@ export function LinkSentLines({
         <p className="text-body-sm">{copy.errors.RESEND_LIMIT_REACHED}</p>
       )}
     </div>
-  );
-}
-
-/**
- * The link was asked for: what happens next, the masked address, another link while the recovery
- * may ask for one (once it may not, why), and always another email under it (C3).
- */
-export function LinkSent({
-  sentTo,
-  canResend,
-  enterEmailAgain,
-}: {
-  sentTo: string;
-  canResend: boolean;
-  enterEmailAgain: () => void;
-}) {
-  const copy = useCopy();
-
-  return (
-    <CardContent className="gap-4">
-      <LinkSentLines
-        message={copy.auth.forgotPassword.sentMessage}
-        sentTo={sentTo}
-        canResend={canResend}
-      />
-      <Button variant="outline" className="w-full" onClick={enterEmailAgain}>
-        {copy.auth.forgotPassword.useAnotherEmail}
-      </Button>
-    </CardContent>
   );
 }

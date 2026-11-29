@@ -2,12 +2,8 @@ import { useCopy } from '@shared/copy';
 import { Card, CardContent, CardFooter } from '@shared/design-system';
 import { useState, type ReactNode } from 'react';
 import { useForgotPasswordFlow } from '../../hooks/forgot-password/useForgotPasswordFlow';
-import { ForgotPasswordForm } from './ForgotPasswordForm';
-import { LinkOpen } from './LinkOpen';
-import { LinkSent } from './LinkSent';
-import { RecoveryLoading } from '../RecoveryLoading';
-import { RecoveryRetry } from '../RecoveryRetry';
 import { StepHeader } from '../StepHeader';
+import { ForgotPasswordSteps, type ForgotPasswordStep } from './ForgotPasswordSteps';
 
 export type ForgotPasswordCardProps = {
   /** Back to sign in, at the card's foot. */
@@ -19,65 +15,37 @@ export type ForgotPasswordCardProps = {
 };
 
 /**
- * The forgotten password: the step the server holds, from `useForgotPasswordFlow` (the email form, the
- * link sent with its resend, or a link already open), and the ways out at its foot.
+ * The forgotten password's page: the card around the forgotten password's steps
+ * (`ForgotPasswordSteps`, the one switch over where the recovery stands, as the sign-in over a page
+ * shows them), titled by the step it hears, and the ways out at its foot. The sign-in over a page
+ * titles the same steps in `pages/site/public`, which may not reach this chunk. Its first render takes
+ * the step from the flow itself (the same read, no second request), so a recovery already at "sent"
+ * is never painted under the request's title.
  */
 export function ForgotPasswordCard({
   signInLink,
   contactLink,
   resetPasswordLink,
 }: ForgotPasswordCardProps) {
-  const copy = useCopy();
-  const words = copy.auth.forgotPassword;
-  const view = useForgotPasswordFlow();
-  // Whether the reader chose to enter an email again: the form then opens with its field focused.
-  const [focusEmail, setFocusEmail] = useState(false);
-  const enterEmailAgain = (again: () => void) => () => {
-    setFocusEmail(true);
-    again();
-  };
+  const words = useCopy().auth.forgotPassword;
+  const flow = useForgotPasswordFlow();
+  const [step, setStep] = useState<ForgotPasswordStep>(() => flow.kind);
 
   return (
     <Card className="w-full md:max-w-md">
-      {view.kind === 'loading' && (
-        <>
-          <StepHeader title={words.title} />
-          <RecoveryLoading />
-        </>
-      )}
-      {view.kind === 'unreachable' && (
-        <>
-          <StepHeader title={words.title} />
-          <RecoveryRetry reason={view.reason} retry={view.retry} />
-        </>
-      )}
-      {view.kind === 'request' && (
-        <>
-          <StepHeader title={words.title} description={words.description} />
-          <CardContent>
-            <ForgotPasswordForm focusEmail={focusEmail} />
-          </CardContent>
-        </>
-      )}
-      {view.kind === 'sent' && (
-        <>
-          <StepHeader title={words.sentTitle} />
-          <LinkSent
-            sentTo={view.sentTo}
-            canResend={view.canResend}
-            enterEmailAgain={enterEmailAgain(view.enterEmailAgain)}
-          />
-        </>
-      )}
-      {view.kind === 'linkOpen' && (
-        <>
-          <StepHeader title={words.linkOpenTitle} description={view.description} />
-          <LinkOpen
-            resetPasswordLink={resetPasswordLink}
-            enterEmailAgain={enterEmailAgain(view.enterEmailAgain)}
-          />
-        </>
-      )}
+      <StepHeader
+        title={
+          step === 'sent'
+            ? words.sentTitle
+            : step === 'linkOpen'
+              ? words.linkOpenTitle
+              : words.title
+        }
+        description={step === 'request' ? words.description : undefined}
+      />
+      <CardContent>
+        <ForgotPasswordSteps onStep={setStep} resetPasswordLink={resetPasswordLink} />
+      </CardContent>
       <CardFooter className="flex-col gap-2">
         <p className="flex flex-wrap items-center justify-center gap-1 text-caption text-muted-foreground">
           {words.noEmailAccess}

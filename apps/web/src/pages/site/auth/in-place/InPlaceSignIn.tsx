@@ -1,14 +1,13 @@
-import { ContinueWithGoogle, useSignInBusy } from '@features/auth';
-import { useCopy } from '@shared/copy';
-import { Button } from '@shared/design-system';
+import { useSignInBusy } from '@features/auth';
 import { onRecoveryDoneElsewhere } from '@shared/routing';
 import { useEffect, useRef } from 'react';
 import type { ForgotStep, SignInReason, SignInView, ViewFocus } from '../../public/signInView';
-import { OrDivider } from '../OrDivider';
+import type { AuthWays } from '../views/authWay';
+import { GoogleSignIn } from '../views/GoogleSignIn';
+import { RegisterView } from '../views/RegisterView';
+import { SignInFormView } from '../views/SignInFormView';
 import { ChangedNotice } from './ChangedNotice';
 import { ForgotView } from './ForgotView';
-import { RegisterView } from './RegisterView';
-import { SignInFormView } from './SignInFormView';
 
 export type InPlaceSignInProps = {
   reason: SignInReason;
@@ -27,11 +26,11 @@ export type InPlaceSignInProps = {
 };
 
 /**
- * The views of the sign-in over the page (ADR 0021), loaded the first time it opens: the forms of
- * `features/auth`, arranged as the overlay shows them. Google heads the sign-in and register, in one
- * place between them, so its one button and its handler stay as the view switches. While the
- * forgotten password waits, a reset completed in another tab of this browser brings the sign-in
- * back, the email filled and the password focused (A1).
+ * The views of the sign-in over the page (ADR 0021), loaded the first time it opens: the auth pages'
+ * own views (`../views`), each switch a change of view, held while a request is under way. Google
+ * heads the sign-in and register, in one place between them, so its one button and its handler stay
+ * as the view switches. While the forgotten password waits, a reset completed in another tab of this
+ * browser brings the sign-in back, the email filled and the password focused (A1).
  */
 export function InPlaceSignIn({
   reason,
@@ -43,7 +42,6 @@ export function InPlaceSignIn({
   onStep,
   onBusy,
 }: InPlaceSignInProps) {
-  const copy = useCopy();
   const busy = useSignInBusy();
   const switchTo = useRef(go);
 
@@ -68,26 +66,20 @@ export function InPlaceSignIn({
     });
   }, [view]);
 
+  // Each switch changes the view in place; none while a request is under way (N-1).
+  const ways: AuthWays = (next, focus) => ({
+    press: () => {
+      go(next, focus);
+    },
+    disabled: busy,
+  });
+
   return (
     <div className="flex flex-col gap-4">
       {view === 'signIn' || view === 'register' ? (
         // Held while another sign-in is under way, so two never race (N-1).
         <div inert={busy} className="contents">
-          <ContinueWithGoogle
-            divider={<OrDivider />}
-            linkRefusedAction={
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={() => {
-                  go('forgot');
-                }}
-              >
-                {copy.auth.signIn.forgotPassword}
-              </Button>
-            }
-          />
+          <GoogleSignIn ways={ways} />
         </div>
       ) : null}
       {view === 'changed' ? <ChangedNotice /> : null}
@@ -98,13 +90,12 @@ export function InPlaceSignIn({
           email={email}
           onEmailChange={onEmailChange}
           focusPassword={focusForm}
-          go={go}
+          ways={ways}
           foot={view === 'signIn'}
-          busy={busy}
         />
       ) : null}
       {view === 'register' ? (
-        <RegisterView email={email} onEmailChange={onEmailChange} go={go} busy={busy} />
+        <RegisterView ways={ways} email={email} onEmailChange={onEmailChange} />
       ) : null}
       {view === 'forgot' ? (
         <ForgotView reason={reason} email={email} onEmailChange={onEmailChange} onStep={onStep} />
