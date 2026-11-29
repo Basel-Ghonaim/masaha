@@ -57,7 +57,6 @@ export const AUTH = {
     submit: 'Sign in',
     failed: 'Couldn’t sign in',
     forgotPassword: 'Forgot password?',
-    noAccount: 'No account?',
     /** Before the switch to register, at the sign-in's foot. */
     newHere: 'New to Masaha?',
     createAccount: 'Create account',

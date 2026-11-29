@@ -130,10 +130,20 @@ describe('SignInForm', () => {
     expect(email).toHaveFocus();
   });
 
-  it('shows the way to a forgotten password the page passes, under the password', () => {
+  it('shows the way to a forgotten password the page passes, under the password at its start', () => {
     renderSignIn(() => ok(aSession()), { forgotPasswordLink: <a href="/forgot">Forgot?</a> });
 
-    expect(screen.getByRole('link', { name: 'Forgot?' })).toHaveAttribute('href', '/forgot');
+    const forgot = screen.getByRole('link', { name: 'Forgot?' });
+    expect(forgot).toHaveAttribute('href', '/forgot');
+    // After the password, before the submit: under the field (finding 234, the approved picture).
+    expect(screen.getByLabelText('Password').compareDocumentPosition(forgot)).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    );
+    expect(forgot.compareDocumentPosition(screen.getByRole('button', { name: 'Sign in' }))).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    );
+    // At the field's start, in both places.
+    expect(forgot.parentElement).toHaveClass('self-start');
   });
 
   it('opens with an email typed elsewhere, the focus in the password', async () => {

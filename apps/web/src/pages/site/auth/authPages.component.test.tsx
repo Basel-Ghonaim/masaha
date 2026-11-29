@@ -1,10 +1,11 @@
 import { createQueryClient } from '@shared/api';
 import { establishSession, refreshSession, restoreSession } from '@shared/session';
 import { QueryClientProvider } from '@tanstack/react-query';
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { CLIENT_ID, clearGoogle, fakeGoogle } from '../../../test/fakeGoogle';
 import { aSession } from '../../../test/fakeSession';
 import { fakeTransport, ok, refused, restoreTransport } from '../../../test/fakeTransport';
 import { publicSpace } from '../../../test/publicSpace';
@@ -54,12 +55,17 @@ async function becomeAnonymous() {
 
 beforeEach(async () => {
   startPreferences('en');
+  // No Google unless a test offers it: a client id from a local .env would start loading Google's
+  // own script, which never answers here, and the next test's fake would wait behind it.
+  vi.stubEnv('VITE_GOOGLE_CLIENT_ID', '');
   await becomeAnonymous();
 });
 
 afterEach(() => {
   restoreTransport();
   vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
+  clearGoogle();
 });
 
 describe.each([
@@ -203,6 +209,46 @@ describe('the sign-in page', () => {
     );
   });
 
+  it('arranges the form as the overlay does: the forgotten password under the field at its start, the foot under a rule', async () => {
+    renderSite('/login');
+    const main = within(await screen.findByRole('main'));
+
+    const forgot = await main.findByRole('link', { name: 'Forgot password?' });
+    const submit = main.getByRole('button', { name: 'Sign in' });
+    expect(main.getByLabelText('Password').compareDocumentPosition(forgot)).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    );
+    expect(forgot.compareDocumentPosition(submit)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(forgot.parentElement).toHaveClass('self-start');
+
+    const create = main.getByRole('link', { name: 'Create account' });
+    expect(submit.compareDocumentPosition(create)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    const foot = create.closest('p');
+    expect(foot).toHaveTextContent(/^New to Masaha\?\s*Create account$/);
+    expect(foot).toHaveClass('border-t', 'text-body-sm');
+    expect(foot).not.toHaveClass('justify-center');
+  });
+
+  it('offers the reset link’s request, carrying the return page, when Google refuses to join an account with that email', async () => {
+    vi.stubEnv('VITE_GOOGLE_CLIENT_ID', CLIENT_ID);
+    const google = fakeGoogle();
+    google.install();
+    fakeTransport(() => refused(409, { type: 'conflict', code: 'GOOGLE_LINK_NOT_ALLOWED' }));
+    renderSite('/login?next=%2Fabout');
+    const main = within(await screen.findByRole('main'));
+    await main.findByRole('button', { name: 'Continue with Google' });
+
+    act(() => {
+      google.choose('google-id-token');
+    });
+
+    const alert = within(await main.findByRole('alert'));
+    expect(alert.getByRole('link', { name: 'Forgot password?' })).toHaveAttribute(
+      'href',
+      '/forgot-password?next=%2Fabout',
+    );
+  });
+
   it('speaks to the people who sign in: the ones who save and report, and the ones who run a space', async () => {
     renderSite('/login');
 
@@ -290,14 +336,33 @@ describe('the register page', () => {
     expect(main.getByRole('link', { name: 'Contact us' })).toHaveAttribute('href', '/about#owners');
   });
 
-  it('offers the privacy policy in one small line', async () => {
+  it('offers the privacy policy in the overlay’s line, in a new tab, and says so', async () => {
     renderSite('/register');
     const main = within(await screen.findByRole('main'));
 
-    const privacy = await main.findByRole('link', { name: 'privacy policy' });
+    const privacy = await main.findByRole('link', {
+      name: /^privacy policy\s*\(opens in a new tab\)$/,
+    });
     expect(privacy).toHaveAttribute('href', '/privacy');
-    expect(privacy.closest('p')).toHaveTextContent(/^Read the privacy policy$/);
-    expect(privacy.closest('p')).toHaveClass('text-caption');
+    expect(privacy).toHaveAttribute('target', '_blank');
+    expect(privacy.getAttribute('rel')).toContain('noopener');
+    expect(privacy.closest('p')).toHaveTextContent(
+      /^Read the privacy policy\s*\(opens in a new tab\)$/,
+    );
+    expect(privacy.closest('p')).toHaveClass('text-body-sm');
+  });
+
+  it('ends with the overlay’s foot under a rule, after the privacy policy', async () => {
+    renderSite('/register');
+    const main = within(await screen.findByRole('main'));
+
+    const privacy = await main.findByRole('link', { name: /^privacy policy/ });
+    const signIn = main.getByRole('link', { name: 'Sign in' });
+    expect(privacy.compareDocumentPosition(signIn)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    const foot = signIn.closest('p');
+    expect(foot).toHaveTextContent(/^Have an account\?\s*Sign in$/);
+    expect(foot).toHaveClass('border-t', 'text-body-sm');
+    expect(foot).not.toHaveClass('justify-center');
   });
 
   it('offers to sign in with a taken email, carrying the return page', async () => {
@@ -312,9 +377,10 @@ describe('the register page', () => {
     await user.type(screen.getByLabelText('Password'), 'gaza2026');
     await user.click(screen.getByRole('button', { name: 'Create account' }));
 
-    expect(await screen.findByRole('link', { name: 'Sign in with this email' })).toHaveAttribute(
-      'href',
-      '/login?next=%2Fabout',
-    );
+    const instead = await screen.findByRole('link', { name: 'Sign in with this email' });
+    expect(instead).toHaveAttribute('href', '/login?next=%2Fabout');
+    // The overlay's outline button, not a text link.
+    expect(instead).toHaveClass('bg-card');
+    expect(instead).not.toHaveClass('underline');
   });
 });
