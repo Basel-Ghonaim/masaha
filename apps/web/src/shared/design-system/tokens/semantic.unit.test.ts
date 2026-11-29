@@ -32,6 +32,7 @@ const ROLES = [
   'hover-foreground',
   'hover-on-muted',
   'spark',
+  'brand-surface',
   'scrim',
   'scrim-foreground',
   'destructive',
@@ -72,8 +73,14 @@ const THEMED_TOKENS = [
   'overlay-scrim',
   'skeleton',
 ];
-// The roles and themed tokens that are colours (the elevations are shadows).
-const COLOUR_TOKENS = [...ROLES, 'card-border', 'overlay-scrim', 'skeleton'];
+// The roles and themed tokens that are colours (the elevations are shadows; the brand surface is a
+// gradient, held by its own tests below).
+const COLOUR_TOKENS = [
+  ...ROLES.filter((role) => role !== 'brand-surface'),
+  'card-border',
+  'overlay-scrim',
+  'skeleton',
+];
 
 // A translucent colour is only ever drawn over a ground, so it is measured composited over that
 // ground: the wash over the muted track and over a hovered table row, the scrim over a photo's
@@ -634,6 +641,47 @@ describe('the main action', () => {
     expect(toHex(painted('dark', 'main-action'))).toBe('#f7fbff');
     expect(toHex(painted('dark', 'main-action-foreground'))).toBe('#0d1217');
     expect(toHex(painted('dark', 'main-action-hover'))).toBe('#c7cbd0');
+  });
+});
+
+describe('the brand surface', () => {
+  const css = tailwindCss.replace(/\/\*[\s\S]*?\*\//g, '');
+
+  /** The gradient's angle and its stops, each painted as the browser would, with its position. */
+  function gradientOf(theme: Theme): { angle: string; stops: string[] } {
+    const value = (themes[theme].get('brand-surface') ?? '').replace(/\s+/g, ' ').trim();
+    const body = value.match(/^linear-gradient\((.*)\)$/)?.[1];
+    if (body === undefined) {
+      throw new Error(`--brand-surface (${theme}) is not a linear gradient: ${value}`);
+    }
+    const [angle = '', ...stops] = topLevelArguments(body);
+    return {
+      angle,
+      stops: stops.map((stop) => {
+        const [, colour = '', position = ''] = stop.match(/^(.*)\s(\d+%)$/) ?? [];
+        return `${toHex(resolveValue(theme, colour.trim()))} ${position}`;
+      }),
+    };
+  }
+
+  // The approved band (A20; masaha-prototype decisions/auth.md, P3): the berry to its plum.
+  it.each([
+    { theme: 'light' as const, stops: ['#934791 0%', '#5a2a59 60%', '#3f1b3e 100%'] },
+    { theme: 'dark' as const, stops: ['#5a2a59 0%', '#3f1b3e 55%', '#260d25 100%'] },
+  ])('$theme: runs at 120deg through the approved steps', ({ theme, stops }) => {
+    expect(gradientOf(theme)).toEqual({ angle: '120deg', stops });
+  });
+
+  it('offers it only as a background, so no text, edge or fill takes it', () => {
+    const utilities = Array.from(
+      css.matchAll(/@utility\s+([\w-]+)\s*\{([^{}]*)\}/g),
+      ([, name = '', body = '']) => [name, body.replace(/\s+/g, ' ').trim()],
+    ).filter(([, body]) => body?.includes('var(--brand-surface)'));
+    expect(Object.fromEntries(utilities)).toEqual({
+      'bg-brand-surface': 'background-image: var(--brand-surface);',
+    });
+    expect(css).not.toMatch(/--color-brand-surface\b/);
+    expect(css.match(/var\(--brand-surface\)/g) ?? []).toHaveLength(1);
   });
 });
 
