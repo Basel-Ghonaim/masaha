@@ -69,14 +69,16 @@
   --hover-on-muted: color-mix(in oklab, var(--neutral-900) 10%, transparent);
   /* What matters now: a fill, an edge, an outline or a mark, never text (tailwind.css). */
   --spark: var(--spark-500);
-  /* A brand surface (ADR 0022, point 4): the berry to its plum, a decorative ground with no text on
-     it, such as the band behind the sign-in's card. A background only (tailwind.css). */
+  /* A brand surface (ADR 0022, point 4): the berry to its plum, a decorative ground, such as the band
+     behind the sign-in's card. A background only (tailwind.css). */
   --brand-surface: linear-gradient(
     120deg,
     var(--spark-600) 0%,
     var(--spark-800) 60%,
     var(--spark-900) 100%
   );
+  /* The one text a brand surface carries: the same step in both themes, AA on every stop. */
+  --brand-surface-foreground: var(--neutral-50);
   /* Text laid over a photo. */
   --scrim: color-mix(in oklab, var(--neutral-900) 70%, transparent);
   --scrim-foreground: var(--neutral-50);
@@ -167,6 +169,7 @@
     var(--spark-900) 55%,
     var(--spark-950) 100%
   );
+  --brand-surface-foreground: var(--neutral-50);
   --scrim: color-mix(in oklab, var(--neutral-50) 70%, transparent);
   --scrim-foreground: var(--neutral-950);
   --destructive: var(--red-400);

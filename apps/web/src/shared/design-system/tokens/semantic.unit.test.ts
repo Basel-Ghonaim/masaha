@@ -33,6 +33,7 @@ const ROLES = [
   'hover-on-muted',
   'spark',
   'brand-surface',
+  'brand-surface-foreground',
   'scrim',
   'scrim-foreground',
   'destructive',
@@ -104,10 +105,17 @@ const NON_TEXT = 3;
 const STATUS_FILLS = ['success', 'warning', 'info', 'destructive'];
 const TEXT_PAIRS: Pair[] = [
   { text: 'foreground', surface: 'background', minimum: TEXT },
-  // Every -foreground on its surface; the scrim's is measured over a photo, below.
-  ...ROLES.filter((role) => role.endsWith('-foreground') && role !== 'scrim-foreground').map(
-    (role) => ({ text: role, surface: role.slice(0, -'-foreground'.length), minimum: TEXT }),
-  ),
+  // Every -foreground on its surface; the scrim's is measured over a photo, below, and the brand
+  // surface's on each of its gradient's stops, in its own tests.
+  ...ROLES.filter(
+    (role) =>
+      role.endsWith('-foreground') &&
+      !['scrim-foreground', 'brand-surface-foreground'].includes(role),
+  ).map((role) => ({
+    text: role,
+    surface: role.slice(0, -'-foreground'.length),
+    minimum: TEXT,
+  })),
   ...['muted-foreground', 'primary', 'destructive', 'success', 'info'].flatMap((text) =>
     ['background', 'card', 'muted'].map((surface) => ({ text, surface, minimum: TEXT })),
   ),
@@ -682,6 +690,31 @@ describe('the brand surface', () => {
     });
     expect(css).not.toMatch(/--color-brand-surface\b/);
     expect(css.match(/var\(--brand-surface\)/g) ?? []).toHaveLength(1);
+  });
+
+  it.each(THEMES)('%s: its text is the ink’s light end, #f7fbff', (theme) => {
+    expect(toHex(painted(theme, 'brand-surface-foreground'))).toBe('#f7fbff');
+  });
+
+  // Between two stops every channel only falls, so the lightest point under the text is a stop.
+  it.each(THEMES.flatMap((theme) => [0, 1, 2].map((index) => ({ theme, index }))))(
+    '$theme: its text meets 4.5:1 on the gradient’s stop $index',
+    ({ theme, index }) => {
+      const [stop = ''] = gradientOf(theme).stops[index]?.split(' ') ?? [];
+      const ratio = contrastRatio(painted(theme, 'brand-surface-foreground'), parseHex(stop));
+      expect(ratio).toBeGreaterThanOrEqual(TEXT);
+    },
+  );
+
+  it('offers its text’s role only as a text colour, with no theme colour', () => {
+    const utilities = Array.from(
+      css.matchAll(/@utility\s+([\w-]+)\s*\{([^{}]*)\}/g),
+      ([, name = '', body = '']) => [name, body.replace(/\s+/g, ' ').trim()],
+    ).filter(([, body]) => body?.includes('var(--brand-surface-foreground)'));
+    expect(Object.fromEntries(utilities)).toEqual({
+      'text-brand-surface-foreground': 'color: var(--brand-surface-foreground);',
+    });
+    expect(css.match(/var\(--brand-surface-foreground\)/g) ?? []).toHaveLength(1);
   });
 });
 

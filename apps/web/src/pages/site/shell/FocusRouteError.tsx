@@ -3,7 +3,7 @@ import { SiteRouteError } from './SiteRouteError';
 
 /**
  * The focus shell's error boundary: the site's error state in the pages' own card frame, so that
- * nothing but a card lies over the brand band (foundation §5, a brand surface carries no text).
+ * nothing but a card lies over the brand band (foundation §9, the focus shell).
  */
 export function FocusRouteError() {
   return (

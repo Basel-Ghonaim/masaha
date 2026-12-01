@@ -197,9 +197,13 @@
 
 /*
  * The brand surface (foundation §5, ADR 0022 point 4) is a gradient, not a colour, so it has no
- * theme colour: a background is its one utility, and no text, edge or fill can take it
- * (semantic.unit.test.ts holds it).
+ * theme colour: a background is its one utility, and no text, edge or fill can take it. The text
+ * drawn over it has a role of its own, a text colour only (semantic.unit.test.ts holds both).
  */
 @utility bg-brand-surface {
   background-image: var(--brand-surface);
+}
+
+@utility text-brand-surface-foreground {
+  color: var(--brand-surface-foreground);
 }
