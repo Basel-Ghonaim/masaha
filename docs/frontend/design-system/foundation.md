@@ -155,7 +155,7 @@ Plus `white` (#FFFFFF). There is no `brand` ramp: the brand is the ink and the s
 | `refreshing` | opacity 0.6 | Refreshing and DataTable's `refreshing`: the rows or cards shown while the next page or filter loads over them |
 | `heatmap-step-1` … `heatmap-step-5` | opacity 0.12 · 0.3 · 0.5 · 0.72 · 1 | Heatmap: `primary` over a `muted` cell, from the fewest to the most, and its legend |
 
-**Layout is not tokenised.** Pages use Tailwind's 4px scale; *Sea*'s rhythm maps to it: page gutter 32px (`8`; 16px on phones), grid gap 16px (`4`) / 24px (`6`), section spacing 56px (`14`), home hero padding 64px (`16`). These are guidance for page composition, not layer tokens.
+**Layout is not tokenised.** Pages use Tailwind's 4px scale; *Sea*'s rhythm maps to it: page gutter 32px (`8`; 16px on phones), grid gap 16px (`4`) / 24px (`6`), section spacing 56px (`14`), home hero padding 40px (`10`). These are guidance for page composition, not layer tokens.
 
 ---
 
@@ -174,7 +174,7 @@ Names follow shadcn/ui's convention so copied components work unchanged, plus Ma
 | `input` | Form control borders |
 | `ring` | Focus indicator (one focus style for the whole system) |
 | `scrim` / `scrim-foreground` | Text laid over a photo, such as the photo grid's «+N»: the ink at 70% (light) or its light end at 70% (dark) |
-| `brand-surface` / `brand-surface-foreground` | A **brand surface** ([ADR 0022](../../architecture/decisions/0022-the-berry-on-the-main-action.md), point 4): the berry to its plum, a decorative ground whose purpose is the identity, such as the focus shell's band (§9). A gradient, not a colour: `bg-brand-surface` is its one utility, so no text, edge or fill takes it. The text drawn over it takes `brand-surface-foreground`, a text colour only: `text-brand-surface-foreground` is its one utility |
+| `brand-surface` / `brand-surface-foreground` | A **brand surface** ([ADR 0022](../../architecture/decisions/0022-the-berry-on-the-main-action.md), point 4): the berry to its plum, a decorative ground whose purpose is the identity, such as the focus shell's band and Home's opening (§9). A gradient, not a colour: `bg-brand-surface` is its one utility, so no text, edge or fill takes it. The text drawn over it takes `brand-surface-foreground`, a text colour only: `text-brand-surface-foreground` is its one utility |
 
 ### Actions
 | Role | Purpose |
@@ -335,7 +335,7 @@ Tailwind breakpoints: `md` = 768, `lg` = 1024 (defaults).
 **Directory, at every width:** the list **or** the map, never side by side, switched by a «قائمة | خريطة» toggle. The list is the default, and the view is kept in the URL (`?view=map`).
 
 **Shells:**
-- **Public shell:** a top header, the content, a footer.
+- **Public shell:** a top header, the content, a footer. Home opens on the `brand-surface`, the full width under the header: the title and its line over it in `brand-surface-foreground`, and the search in a card across the page's column over its lower edge, half of the card on each side whatever its height (2026-12-01, #165).
 - **Focus shell** (sign-in, register, the forgotten and the reset password, the forced change): the short header, then the `brand-surface` band across the top of the page, decorative, under the header, the page's card anchored over it: from 768 px the band is 300 px high and the card's top 140 px into it, centred across; on a phone the band is 9 rem and the card's top 4 rem into it. The card is not centred vertically, as cards differ in height; the shell's error state sits in the same card frame, so only a card lies over the band (A20, 2026-11-29, #164).
 - **Dashboard shell:** a sidebar, a top bar, the content.
 - What each shell holds is the frontend architecture's ([architecture §2](../architecture.md#2-page-groups)).
@@ -489,7 +489,7 @@ Every screen: phone and desktop, light and dark. Key screens also in LTR (Englis
 The final designs and the prototype are in their own repository, [masaha-prototype](https://github.com/Basel-Ghonaim/masaha-prototype) ([ADR 0020](../../architecture/decisions/0020-design-archive-own-repository.md)): its [SCREENS.md](https://github.com/Basel-Ghonaim/masaha-prototype/blob/main/SCREENS.md) maps each screen below to its prototype page and screenshots.
 
 ### Public site (9)
-1. **Home** — hero with search, quick area filters; «الأقرب إليك» when a location is in use, otherwise «مفتوحة الآن»
+1. **Home** — the title and its line on the brand surface, the search in a card over its lower edge (§9); «الأقرب إليك» when a location is in use, otherwise «مفتوحة الآن»; the areas, each leading to the directory filtered by it; the owners' card
 2. **Directory** — list **or** map (the «قائمة | خريطة» toggle, §9); filters: area, the price (a subscription, «الكل · ساعة · يوم · أسبوع · شهر», then its range), «الدوام» («مفتوحة الآن», «مفتوحة مساءً», «مفتوحة يوم الجمعة») and «أخرى» («المساحات الموثّقة فقط», «أسعار للطلاب»); sort, including «الأقرب إليّ» and, once a subscription is chosen, by its price («الأرخص شهريًا»)
    - **Near me:** the browser's location, rounded on the device to 3 decimals and sent in a header only to sort by distance, never stored or logged (the owner's change, 2026-10-13: it was never sent; [security › Location](../../backend/security.md#location)); distances are straight-line and labelled approximate.
    - A location is **not used** when the permission is denied or unavailable, when it is imprecise (accuracy worse than about 2 km), or when it falls outside the Gaza Strip. The screen then offers choosing an area, or placing a pin by hand on the map.
