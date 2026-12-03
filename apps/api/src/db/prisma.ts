@@ -2,8 +2,10 @@ import { PrismaPg } from '@prisma/adapter-pg';
 
 import { PrismaClient } from '../generated/prisma/client.ts';
 
-// An unreachable host fails within this time instead of hanging /health and startup.
-const CONNECTION_TIMEOUT_MS = 2_000;
+// Online, the database sleeps when idle and wakes on the first connection (finding 213): that
+// connection waits for it, up to this time, instead of failing the request. An unreachable host
+// still fails within it instead of hanging /health and startup.
+const CONNECTION_TIMEOUT_MS = 10_000;
 
 /** A Prisma client over its own PostgreSQL connection pool. */
 export function createPrismaClient(connectionString: string | undefined) {
