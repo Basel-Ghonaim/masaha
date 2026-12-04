@@ -12,8 +12,8 @@ import { pinoHttp } from 'pino-http';
 
 // What a log line never holds (docs/backend/security.md › HTTP hardening): the headers that carry
 // a session, the one that carries the device's location (› Location), and any field named like a
-// password or a token, at the depths the API logs them. Request bodies are never logged: pino-http's
-// request serializer leaves them out.
+// password or a token, at the depths the API logs them. A request's own line holds no request header
+// at all (requestLogger); the paths stay for any other line. Request bodies are never logged.
 const SECRET_FIELDS = [
   'password',
   'currentPassword',
@@ -55,6 +55,16 @@ export function requestLogger(logger: Logger) {
       const id = randomUUID();
       res.setHeader('X-Request-Id', id);
       return id;
+    },
+    // A request's lines name the request and nothing of the person sending it: no header (online the
+    // platform adds a signed token, the visitor's address and their place) and no address
+    // (docs/backend/security.md › HTTP hardening). The url holds the path and the query.
+    serializers: {
+      req: ({ id, method, url }: { id: unknown; method: string; url: string }) => ({
+        id,
+        method,
+        url,
+      }),
     },
     // The signed-in user and their role, once requireAuth has read them, and the space, once the
     // links loader has put it on the request (conventions §10).

@@ -342,6 +342,7 @@ The application runs in two environments: a long-running server locally, and a f
 - **No work runs after a response is sent**, in either environment. A function may be frozen as soon as it answers, so whatever a request must do is done before it responds. The one exception is the request's log line, written as the response finishes, synchronously and best effort (§10).
 - **Timed work tolerates a late run.** An auto check-out records the cut-off time it was due at, never the time the job ran.
 - **Rate limits** are stored in PostgreSQL, so every instance shares them ([security.md](security.md#rate-limits-fixed-window)).
+- **An `/api/v1` request reads the database first,** for the general limit, unless it is answered before it (a CORS preflight, a body the JSON parser refuses, and locally the storage's files). Online the database sleeps when idle ([finding 213](../architecture/findings/213-a-cron-every-5-minutes-keeps-neons-free-database-awake-all-month.md)), and the first connection after a sleep waits up to 10 s for it to wake instead of failing the request (#166; [finding 237](../architecture/findings/237-the-first-request-after-a-quiet-hour-waits-for-the-function-and-the-database.md)).
 
 ## 13. Idempotency and concurrency
 

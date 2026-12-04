@@ -20,6 +20,7 @@ Each entry: number, title, status (`Open` / `Resolved` / `Accepted`), date, evid
 - [231. Signing in over a page switches the page to the account's language](231-signing-in-over-a-page-switches-the-page-to-the-accounts-language.md)
 - [235. Register does not carry the typed email to the sign-in page](235-register-does-not-carry-the-typed-email-to-the-sign-in-page.md)
 - [236. The forgotten password's page drops the focus when its step changes](236-the-forgotten-passwords-page-drops-the-focus-when-its-step-changes.md)
+- [237. The first request after a quiet hour waits for the function and the database](237-the-first-request-after-a-quiet-hour-waits-for-the-function-and-the-database.md)
 
 ## Accepted
 
